@@ -156,7 +156,7 @@ async function cargarDatos() {
     E.datos = d;
     for (const p of locales) fusionaLocal(p);
     guarda("datos_cache", d);
-    if (!E.sel) irAHoy();
+    if (!E.selManual) irAHoy();   // con datos nuevos, vuelve a hoy salvo que hayas navegado tú
   } catch (e) {
     E.error = e.message || "No he podido cargar los datos.";
   } finally {
@@ -597,7 +597,7 @@ document.addEventListener("click", async (ev) => {
   const acc = b.dataset.accion;
   if (acc === "vista") { E.vista = b.dataset.vista; if (E.vista === "apuntar" && !E.apunte && E.datos) await abrirApunte(hoyIso()); pinta(); window.scrollTo(0, 0); }
   else if (acc === "recargar") { await cargarDatos(); aviso("Datos actualizados."); }
-  else if (acc === "dia") { E.sel.dia = b.dataset.dia; pinta(); }
+  else if (acc === "dia") { E.sel.dia = b.dataset.dia; E.selManual = true; pinta(); }
   else if (acc === "apuntar") { await abrirApunte(b.dataset.fecha); window.scrollTo(0, 0); }
   else if (acc === "cancelar") {
     const motivo = prompt("¿Por qué no entrenaste? (opcional)", "");
@@ -639,7 +639,7 @@ document.addEventListener("click", async (ev) => {
 
 document.addEventListener("change", async (ev) => {
   const t = ev.target; const acc = t.dataset.accion;
-  if (acc === "semana") { const [m, s] = t.value.split("|"); E.sel = { meso: m, semana: +s, dia: E.sel.dia }; pinta(); }
+  if (acc === "semana") { const [m, s] = t.value.split("|"); E.sel = { meso: m, semana: +s, dia: E.sel.dia }; E.selManual = true; pinta(); }
   else if (acc === "fecha-apunte" || acc === "fecha-nueva") { if (t.value) await abrirApunte(t.value); }
   else if (acc === "dia-otro") { E.apunte.dia = t.value; guardaBorrador(); pinta(); }
   else if (acc === "ej-progreso") { E.ejProgreso = t.value; pinta(); }
